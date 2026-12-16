@@ -71,7 +71,7 @@ const handleTask = async (task) => {
         const isObsStart = await manager.callApi('obs.isRecording', {});
         const isElapsed = Date.now() - task.startMs >= THREE_MINUTES_MS;
 
-        if(isObsStart === false && isElapsed === true) {
+        if(task.obs.record_start == false && isObsStart === false && isElapsed === true) {
             task.status = 'error';
             console.log('task fail :'+ JSON.stringify(task));
             
@@ -82,6 +82,18 @@ const handleTask = async (task) => {
             });
             await manager.callApi('db.updateStatus', {id:task.record_id, status : 'error'});
         }
+
+        if(task.obs.record_start == false && isObsStart === true) {
+            task.obs.record_start == true;
+            await manager.callApi('db.updateStatus', {id:task.record_id, status : 'recording'});
+        }
+
+        if(task.obs.record_start == true && task.obs.record_end == false && isObsStart === false) {
+            task.obs.record_end == true;
+            task.status = 'recorded';
+            await manager.callApi('db.updateStatus', {id:task.record_id, status : 'recorded'});
+        }
+
     } else if(task.status === 'error') {
         context.task = null;
     }
@@ -106,6 +118,10 @@ const process = async () => {
         discord : {
             channel_id : record.channel_id,
             user_id : record.discord_user_id
+        },
+        obs : {
+            record_start : false,
+            record_end : false,
         }
     };
 
