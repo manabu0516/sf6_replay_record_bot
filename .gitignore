@@ -134,6 +134,8 @@ dist
 # yarn v3
 .pnp.*
 .yarn/*
+
+data/
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases
